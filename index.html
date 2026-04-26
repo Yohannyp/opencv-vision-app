@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenCV.js Vision App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Computer Vision App</h1>
+            <p>Powered by OpenCV.js</p>
+        </header>
+
+        <div class="controls">
+            <div class="input-section">
+                <h2>Input Source</h2>
+                <div class="button-group">
+                    <button id="cameraBtn" class="btn btn-primary">📷 Use Camera</button>
+                    <label for="fileInput" class="btn btn-secondary">📁 Upload Image</label>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h2>Vision Features</h2>
+                <div class="button-group">
+                    <button id="originalBtn" class="btn">Original</button>
+                    <button id="grayscaleBtn" class="btn">Grayscale</button>
+                    <button id="blurBtn" class="btn">Blur</button>
+                    <button id="cannyBtn" class="btn">Edge Detection</button>
+                    <button id="thresholdBtn" class="btn">Threshold</button>
+                    <button id="contourBtn" class="btn">Find Contours</button>
+                    <button id="faceDetectBtn" class="btn">Face Detection + Blur</button>
+                </div>
+            </div>
+
+            <div class="params-section">
+                <h2>Parameters</h2>
+                <div class="slider-group">
+                    <label for="blurSlider">Blur Kernel Size: <span id="blurValue">23</span></label>
+                    <input type="range" id="blurSlider" min="3" max="99" step="2" value="23">
+                </div>
+                <div class="slider-group">
+                    <label for="cannySlider1">Canny Threshold 1: <span id="cannyValue1">50</span></label>
+                    <input type="range" id="cannySlider1" min="0" max="255" value="50">
+                </div>
+                <div class="slider-group">
+                    <label for="cannySlider2">Canny Threshold 2: <span id="cannyValue2">150</span></label>
+                    <input type="range" id="cannySlider2" min="0" max="255" value="150">
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <div class="canvas-wrapper">
+                <h3>Input</h3>
+                <video id="videoInput" autoplay playsinline style="display: none;"></video>
+                <canvas id="canvasInput"></canvas>
+            </div>
+            <div class="canvas-wrapper">
+                <h3>Output</h3>
+                <canvas id="canvasOutput"></canvas>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h3>Status</h3>
+            <div id="statusText">Ready. Please select an input source.</div>
+            <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 5px; border: 1px solid #ffc107;">
+                <strong>Face Detection Debug:</strong><br>
+                <span id="debugInfo">Waiting for OpenCV.js to load...</span><br>
+                <button id="reloadModelBtn" class="btn" style="margin-top: 10px;">🔄 Reload Face Detection Model</button>
+            </div>
+        </div>
+    </div>
+
+    <script async src="https://docs.opencv.org/4.x/opencv.js" onload="onOpenCvReady();" type="text/javascript"></script>
+    <script src="app.js"></script>
+</body>
+</html>

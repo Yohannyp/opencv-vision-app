@@ -1,0 +1,22 @@
+{
+  "name": "opencv-vision-app",
+  "version": "1.1.0",
+  "description": "Computer Vision App powered by OpenCV.js with Face Detection",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "serve": "node server.js"
+  },
+  "keywords": [
+    "opencv",
+    "computer-vision",
+    "image-processing",
+    "webcam",
+    "edge-detection",
+    "contours",
+    "face-detection",
+    "haar-cascade"
+  ],
+  "author": "",
+  "license": "MIT"
+}

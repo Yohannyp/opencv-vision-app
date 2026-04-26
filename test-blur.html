@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blur Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        canvas {
+            border: 2px solid #333;
+            margin: 10px 0;
+            max-width: 100%;
+        }
+        .status {
+            padding: 10px;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Blur Test Page</h1>
+        
+        <div class="status" id="status">Waiting for OpenCV.js to load...</div>
+        
+        <h2>Step 1: Load an Image</h2>
+        <input type="file" id="fileInput" accept="image/*">
+        
+        <h2>Step 2: Apply Blur</h2>
+        <button id="blurBtn">Apply Blur (Kernel 5)</button>
+        <button id="blur11Btn">Apply Blur (Kernel 11)</button>
+        <button id="blur21Btn">Apply Blur (Kernel 21)</button>
+        
+        <h2>Input Image</h2>
+        <canvas id="canvasInput"></canvas>
+        
+        <h2>Output Image (Blurred)</h2>
+        <canvas id="canvasOutput"></canvas>
+        
+        <h2>Console Output</h2>
+        <div id="console" style="background: #000; color: #0f0; padding: 10px; font-family: monospace; max-height: 300px; overflow-y: auto;"></div>
+    </div>
+
+    <script async src="https://docs.opencv.org/4.x/opencv.js" onload="onOpenCvReady();" type="text/javascript"></script>
+    <script>
+        let cv = null;
+        const consoleDiv = document.getElementById('console');
+        const statusDiv = document.getElementById('status');
+        
+        function log(msg) {
+            console.log(msg);
+            consoleDiv.innerHTML += msg + '<br>';
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+        
+        function onOpenCvReady() {
+            cv = window.cv;
+            log('✅ OpenCV.js loaded successfully!');
+            statusDiv.textContent = '✅ OpenCV.js ready! Upload an image to test blur.';
+            statusDiv.style.background = '#d4edda';
+        }
+        
+        // File input handler
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            log('📁 Loading image: ' + file.name);
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.getElementById('canvasInput');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    
+                    log('✅ Image loaded: ' + img.width + 'x' + img.height);
+                    statusDiv.textContent = '✅ Image loaded! Now click a blur button.';
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        // Blur function
+        function applyBlur(kernelSize) {
+            if (!cv) {
+                log('❌ OpenCV.js not loaded yet!');
+                return;
+            }
+            
+            const canvasInput = document.getElementById('canvasInput');
+            const canvasOutput = document.getElementById('canvasOutput');
+            
+            if (canvasInput.width === 0) {
+                log('❌ No image loaded! Please upload an image first.');
+                statusDiv.textContent = '❌ Please upload an image first!';
+                return;
+            }
+            
+            try {
+                log('🔄 Starting blur with kernel size: ' + kernelSize);
+                
+                // Read image
+                const src = cv.imread(canvasInput);
+                log('✅ Image read: ' + src.rows + 'x' + src.cols);
+                
+                // Create output mat
+                const dst = new cv.Mat();
+                
+                // Apply blur
+                const ksize = new cv.Size(kernelSize, kernelSize);
+                log('🔄 Applying GaussianBlur...');
+                cv.GaussianBlur(src, dst, ksize, 0, 0, cv.BORDER_DEFAULT);
+                log('✅ Blur applied successfully!');
+                
+                // Show result
+                cv.imshow(canvasOutput, dst);
+                log('✅ Result displayed on canvas');
+                
+                // Cleanup
+                src.delete();
+                dst.delete();
+                
+                statusDiv.textContent = '✅ Blur applied with kernel ' + kernelSize + 'x' + kernelSize;
+                statusDiv.style.background = '#d4edda';
+                
+            } catch (err) {
+                log('❌ ERROR: ' + err.message);
+                log('Stack: ' + err.stack);
+                statusDiv.textContent = '❌ Error: ' + err.message;
+                statusDiv.style.background = '#f8d7da';
+            }
+        }
+        
+        // Button handlers
+        document.getElementById('blurBtn').addEventListener('click', () => applyBlur(5));
+        document.getElementById('blur11Btn').addEventListener('click', () => applyBlur(11));
+        document.getElementById('blur21Btn').addEventListener('click', () => applyBlur(21));
+    </script>
+</body>
+</html>

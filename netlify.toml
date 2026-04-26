@@ -1,0 +1,9 @@
+# Netlify configuration for OpenCV Vision App
+
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
